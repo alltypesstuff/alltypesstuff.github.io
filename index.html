@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>ALL TYPES STUFF | Online Shopping</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--ink:#172033;--muted:#64748b;--line:#e5eaf2;--bg:#f7f9fc;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:white;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:800;letter-spacing:.5px}.tag{font-size:12px;color:#cbd5e1;margin-top:4px}
+.actions{display:flex;gap:8px;align-items:center}.btn{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}.btn-light{background:white;color:var(--navy)}.btn-blue{background:var(--blue);color:white}.btn-outline{background:white;border:1px solid var(--line);color:var(--ink)}
+.hero{margin:22px auto 18px;max-width:1180px;padding:28px 5%;border-radius:18px;background:linear-gradient(120deg,#dbeafe,#eff6ff 60%,#fef3c7)}
+.hero h1{margin:0 0 8px;font-size:clamp(26px,5vw,40px);color:var(--navy)}.hero p{margin:0;color:#475569;line-height:1.5}
+.wrap{max-width:1180px;margin:auto;padding:0 5% 40px}.tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.tools input,.tools select{padding:12px;border:1px solid var(--line);border-radius:10px;background:white;font-size:15px}.tools input{flex:1;min-width:180px}
+.categories{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}.chip{white-space:nowrap;border:1px solid var(--line);background:white;padding:9px 13px;border-radius:999px;cursor:pointer}.chip.active{background:var(--navy);color:white;border-color:var(--navy)}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:14px 0}.sectionhead h2{font-size:21px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.product{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden}.pic{height:150px;background:#eef2ff;display:grid;place-items:center;font-size:46px}.pbody{padding:13px}.category{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}.pbody h3{font-size:15px;margin:7px 0}.price{font-size:18px;font-weight:800;color:var(--navy)}.hint{font-size:11px;color:var(--muted);margin:6px 0 10px}.pbody button{width:100%}
+.empty{background:white;border:1px dashed #cbd5e1;border-radius:15px;padding:30px;text-align:center;color:var(--muted);grid-column:1/-1}
+footer{background:#0f172a;color:#cbd5e1;padding:24px 5%;font-size:13px;text-align:center}
+.modalback{display:none;position:fixed;inset:0;background:#0f172a99;z-index:5;padding:18px;overflow:auto}.modal{max-width:560px;margin:35px auto;background:white;border-radius:16px;padding:20px}.modal h2{margin-top:0}.close{float:right;border:0;background:#eef2ff;border-radius:8px;padding:7px 10px;cursor:pointer}
+.cartrow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.field{display:block;margin:12px 0}.field span{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.field input,.field textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}.field textarea{min-height:75px}.note{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:460px){header{padding:14px 4%}.brand{font-size:18px}.grid{gap:9px}.pic{height:120px}.pbody{padding:10px}.hero{margin:12px 4%;padding:23px}.wrap{padding:0 4% 30px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">ALL TYPES STUFF</div><div class="tag">Everything you need, in one place</div></div>
+ <div class="actions"><button class="btn btn-light" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button></div>
+</header>
+<section class="hero">
+ <h1>Shop all your favourites</h1>
+ <p>Fashion • Home • Kitchen • Beauty • Gadgets • Accessories and more.</p>
+</section>
+<main class="wrap">
+ <div class="tools">
+  <input id="search" type="search" placeholder="Search products..." oninput="render()">
+  <select id="sort" onchange="render()"><option value="default">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option></select>
+ </div>
+ <nav class="categories" id="categories"></nav>
+ <div class="sectionhead"><h2>Popular products</h2><span class="note" id="countLabel"></span></div>
+ <section class="grid" id="products"></section>
+ <p class="note">This is the starter storefront. Add products and verified prices before publishing. Product availability, delivery, returns and final price must be confirmed before accepting an order.</p>
+</main>
+<footer>© <span id="year"></span> ALL TYPES STUFF · Customer support: add your contact details before launch.</footer>
+
+<div class="modalback" id="cartModal" onclick="if(event.target===this)closeCart()">
+ <div class="modal"><button class="close" onclick="closeCart()">✕</button><h2>Your cart</h2><div id="cartItems"></div><h3 id="total"></h3>
+ <form id="checkout" onsubmit="submitOrder(event)">
+  <h3>Delivery details</h3>
+  <label class="field"><span>Customer name *</span><input id="custName" required></label>
+  <label class="field"><span>Mobile number *</span><input id="custPhone" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile number"></label>
+  <label class="field"><span>Full delivery address *</span><textarea id="custAddress" required placeholder="House/flat, street, area, city, state, PIN code"></textarea></label>
+  <label class="field"><span>Notes (optional)</span><input id="custNotes" placeholder="Colour, size or delivery note"></label>
+  <button class="btn btn-blue" type="submit" style="width:100%">Prepare order on WhatsApp</button>
+  <p class="note">The order is not placed automatically. WhatsApp will open with the order summary for you to review and send. You must arrange fulfilment manually through a permitted supplier/reseller process.</p>
+ </form>
+ </div>
+</div>
+<script>
+const WA_NUMBER = "919198590320"; // Replace with your WhatsApp number, including country code.
+const products = [
+ // Add products here in this format:
+ // {id:1,name:"Product name",category:"Fashion",price:499,emoji:"👕",description:"Short details"}
+];
+const categoryList=["All","Fashion","Electronics","Home & Kitchen","Beauty","Footwear","Accessories","Kids & Toys"];
+let activeCategory="All", cart=[];
+const money=n=>"₹"+Number(n).toLocaleString("en-IN");
+function renderCategories(){
+ document.getElementById("categories").innerHTML=categoryList.map(c=>`<button class="chip ${activeCategory===c?"active":""}" onclick="activeCategory='${c}';renderCategories();render()">${c}</button>`).join("");
+}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ let list=products.filter(p=>(activeCategory==="All"||p.category===activeCategory)&&(`${p.name} ${p.category} ${p.description||""}`).toLowerCase().includes(q));
+ const sort=document.getElementById("sort").value;
+ if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);
+ document.getElementById("countLabel").textContent=list.length+" items";
+ document.getElementById("products").innerHTML=list.length?list.map(p=>`<article class="product"><div class="pic">${p.emoji||"🛍️"}</div><div class="pbody"><div class="category">${p.category}</div><h3>${escapeHtml(p.name)}</h3><div class="price">${money(p.price)}</div><div class="hint">${escapeHtml(p.description||"")}</div><button class="btn btn-blue" onclick="addToCart(${p.id})">Add to cart</button></div></article>`).join(""):`<div class="empty"><div style="font-size:38px">🛍️</div><h3>Products will appear here</h3><p>Store owner: add your Meesho-sourced product details to the product list before launch.</p></div>`;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function addToCart(id){let p=products.find(x=>x.id===id);let row=cart.find(x=>x.id===id);if(row)row.qty++;else cart.push({...p,qty:1});updateCount();}
+function updateCount(){document.getElementById("cartCount").textContent=cart.reduce((n,p)=>n+p.qty,0);}
+function openCart(){document.getElementById("cartModal").style.display="block";drawCart();}
+function closeCart(){document.getElementById("cartModal").style.display="none";}
+function drawCart(){
+ document.getElementById("cartItems").innerHTML=cart.length?cart.map(p=>`<div class="cartrow"><span>${escapeHtml(p.name)} × ${p.qty}</span><strong>${money(p.price*p.qty)}</strong></div>`).join(""):"<p>Your cart is empty.</p>";
+ document.getElementById("total").textContent=cart.length?"Subtotal: "+money(cart.reduce((n,p)=>n+p.price*p.qty,0)):"";
+}
+function submitOrder(e){
+ e.preventDefault();if(!cart.length){alert("Please add a product first.");return;}
+ const name=document.getElementById("custName").value.trim(),phone=document.getElementById("custPhone").value.trim(),address=document.getElementById("custAddress").value.trim(),notes=document.getElementById("custNotes").value.trim();
+ const total=cart.reduce((n,p)=>n+p.price*p.qty,0);
+ const lines=cart.map(p=>`- ${p.name} x ${p.qty}: ${money(p.price*p.qty)}`).join("\n");
+ const msg=`New website order - ALL TYPES STUFF\nCustomer: ${name}\nPhone: ${phone}\nAddress: ${address}\nItems:\n${lines}\nSubtotal: ${money(total)}\nNotes: ${notes||"None"}\nPlease confirm availability, final price and delivery before accepting.`;
+ if(WA_NUMBER.includes("X")){navigator.clipboard?.writeText(msg);alert("Demo setup: replace WA_NUMBER in the website file with your WhatsApp number. Order details: \n\n"+msg);return;}
+ window.open("https://wa.me/"+WA_NUMBER+"?text="+encodeURIComponent(msg),"_blank");
+}
+document.getElementById("year").textContent=new Date().getFullYear();renderCategories();render();
+</script>
+</body></html>
